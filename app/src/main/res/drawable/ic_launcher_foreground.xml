@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sticky note with red push-pin — placeholder adaptive icon foreground -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Note body (slightly tilted yellow rectangle) -->
+    <group android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-5">
+        <path
+            android:fillColor="#FFF176"
+            android:pathData="M24,28 L84,28 L84,88 L24,88 Z" />
+        <!-- Folded corner -->
+        <path
+            android:fillColor="#F9A825"
+            android:pathData="M72,28 L84,40 L72,40 Z" />
+    </group>
+
+    <!-- Push-pin head (red circle) -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M54,18 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <!-- Push-pin shaft -->
+    <path
+        android:fillColor="#B71C1C"
+        android:strokeColor="#B71C1C"
+        android:strokeWidth="2"
+        android:pathData="M54,25 L54,40" />
+
+</vector>

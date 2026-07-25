@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Base application theme: no action bar, edge-to-edge window.
+        Uses the built-in DeviceDefault theme so no extra XML dependency is needed —
+        Compose's MaterialTheme handles all visual styling at runtime.
+    -->
+    <style name="Theme.StickPin" parent="android:Theme.DeviceDefault.Light.NoActionBar" />
+</resources>
