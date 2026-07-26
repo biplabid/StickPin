@@ -44,7 +44,8 @@ fun StickPinTheme(
     }
 
     val view = LocalView.current
-    if (!view.isInEditMode) {
+    // Overlay windows (the floating bubble/drawer) have no Activity, so there's no status bar to theme.
+    if (!view.isInEditMode && view.context is Activity) {
         SideEffect {
             val window = (view.context as Activity).window
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme

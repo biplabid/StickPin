@@ -26,24 +26,33 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.biplab.stickpin.domain.Note
 import com.biplab.stickpin.domain.NoteSortOrder
+import com.biplab.stickpin.overlay.BubbleOverlayService
+import com.biplab.stickpin.overlay.BubblePreferences
+import com.biplab.stickpin.overlay.OverlayPermission
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +63,27 @@ fun NotesListScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var searchExpanded by remember { mutableStateOf(false) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    var bubbleEnabled by remember {
+        mutableStateOf(BubblePreferences.isEnabled(context) && OverlayPermission.isGranted(context))
+    }
+    // Re-sync after returning from the "draw over other apps" settings screen.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val stillWanted = BubblePreferences.isEnabled(context)
+                val granted = OverlayPermission.isGranted(context)
+                bubbleEnabled = stillWanted && granted
+                if (stillWanted && granted && !BubbleOverlayService.isRunning) {
+                    BubbleOverlayService.start(context)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Scaffold(
         topBar = {
@@ -104,6 +134,27 @@ fun NotesListScreen(
                                     viewModel.onSortOrderChange(it)
                                     sortMenuExpanded = false
                                 }
+                                HorizontalDivider()
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(if (bubbleEnabled) "Disable floating bubble" else "Enable floating bubble")
+                                    },
+                                    onClick = {
+                                        sortMenuExpanded = false
+                                        if (!OverlayPermission.isGranted(context)) {
+                                            context.startActivity(OverlayPermission.requestIntent(context))
+                                        } else {
+                                            val enable = !bubbleEnabled
+                                            BubblePreferences.setEnabled(context, enable)
+                                            if (enable) {
+                                                BubbleOverlayService.start(context)
+                                            } else {
+                                                BubbleOverlayService.stop(context)
+                                            }
+                                            bubbleEnabled = enable
+                                        }
+                                    },
+                                )
                             }
                         }
                     }
